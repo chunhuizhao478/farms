@@ -273,9 +273,9 @@ ComputeDamageBreakageStressv2::computeQpStress()
           Real sigma33_t = nu * ( sigma11_t + sigma22_t );
 
           //Represent deviatoric stress
-          Real sigma_d11 = sigma11_t - 1/3 * (sigma11_t + sigma22_t + sigma33_t);
-          Real sigma_d22 = sigma22_t - 1/3 * (sigma11_t + sigma22_t + sigma33_t);
-          Real sigma_d33 = sigma33_t - 1/3 * (sigma11_t + sigma22_t + sigma33_t);
+          Real sigma_d11 = sigma11_t - 1.0/3.0 * (sigma11_t + sigma22_t + sigma33_t);
+          Real sigma_d22 = sigma22_t - 1.0/3.0 * (sigma11_t + sigma22_t + sigma33_t);
+          Real sigma_d33 = sigma33_t - 1.0/3.0 * (sigma11_t + sigma22_t + sigma33_t);
           Real sigma_d12 = sigma12_t;
 
           //Setup equations

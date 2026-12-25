@@ -586,6 +586,20 @@
       interval = 2000
       num_files = 2
     []
+    [csv]
+      type = CSV
+      interval = 20
+    []
+  []
+
+  #fault line output for the SEAS-MFEM comparison, every 20 steps = 10 ms
+  [VectorPostprocessors]
+    [main_fault]
+      type = SideValueSampler
+      variable = 'jump_x jump_y traction_x traction_y'
+      boundary = 'Block0_Block1'
+      sort_by = x
+    []
   []
   
   [BCs]
