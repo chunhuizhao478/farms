@@ -25,7 +25,7 @@
         input = new_block_1
         split_interface = true
         block_pairs = '0 1'
-        add_interface_on_two_sides = false   # as in the MOOSE this deck was written for
+        add_interface_on_two_sides = true   # this MOOSE links the two fault sides only if both have a surface
     []
     [./sidesets]
       input = split
@@ -587,15 +587,27 @@
     []
     [csv]
       type = CSV
-      time_step_interval = 20
+      time_step_interval = 10
     []
   []
 
-  #fault line output for the SEAS-MFEM comparison, every 20 steps = 10 ms
+  #largest damage and breakage in the domain, for the same comparison
+  [Postprocessors]
+    [max_alpha]
+      type = ElementExtremeValue
+      variable = alpha_in
+    []
+    [max_B]
+      type = ElementExtremeValue
+      variable = B_in
+    []
+  []
+  #fault line output for the SEAS-MFEM comparison, every 10 steps = 5 ms
+  #tangent_jump_rate is the slip rate of the step before
   [VectorPostprocessors]
     [main_fault]
       type = SideValueSampler
-      variable = 'jump_x jump_y traction_x traction_y'
+      variable = 'jump_x jump_y traction_x traction_y tangent_jump_rate'
       boundary = 'Block0_Block1'
       sort_by = x
     []

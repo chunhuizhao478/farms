@@ -126,7 +126,7 @@ checkpoint_num_files = 2 #number of files for checkpoint output
     input = new_block_2
     split_interface = true
     block_pairs = '100 200'
-    add_interface_on_two_sides = false   # as in the MOOSE this deck was written for
+    add_interface_on_two_sides = true   # this MOOSE links the two fault sides only if both have a surface
   []      
   [./sidesets]
     input = split_1

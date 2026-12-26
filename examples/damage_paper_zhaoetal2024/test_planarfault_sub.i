@@ -14,7 +14,7 @@
         input = new_block_1
         split_interface = true
         block_pairs = '0 1'
-        add_interface_on_two_sides = false   # as in the MOOSE this deck was written for
+        add_interface_on_two_sides = true   # this MOOSE links the two fault sides only if both have a surface
     []
     [./sidesets]
       input = split
@@ -44,12 +44,12 @@
   
     #<strain invariants ratio: maximum allowable value>: set boundary
     #Xu_etal_P15-2D
-    #may need a bit space, use 1.5 as boundary
-    xi_max = 1.5
+    #1.8 as in the main app (was 1.5): |xi| <= sqrt(3) always, so the damage kernel no longer stops the run
+    xi_max = 1.8
   
     #<strain invariants ratio: minimum allowable value>: set boundary
     #Xu_etal_P15-2D
-    xi_min = -1.5
+    xi_min = -1.8
   
     #<coefficient gives positive damage evolution >: refer to "Lyak_BZ_JMPS14_splitstrain" Table 1
     #under slow strain rate < low strain rate threshold
