@@ -7,11 +7,7 @@ bottom_nodes_coord =' -60000 -60000 -60000;
                       60000 60000  -60000;
                      -60000 60000  -60000'
 
-xmin_fault = -20000 #xmin of fault
-xmax_fault = 20000 #xmax of fault
-zmin_fault = -20000 #zmin of fault
 # zmax_fault = 0 #zmax of fault
-elem_size = 200 #!!! element size near the fault, need to be consistent with the mesh file
 ##-------------------------##
 
 ##material properties##
@@ -21,19 +17,6 @@ shear_modulus_o = 3.204e10 #second lame constant
 # Cs = '${fparse shear_modulus_o / density }' #shear wave speed
 # Cp = '${fparse (lambda_o + 2 * shear_modulus_o) / density }' #pressure wave speed
 ##-------------------------##
-
-##Slip weakening parameters##
-Dc = 0.8 #0.4 #characteristic length (m)
-q = 0.4 #damping ratio
-mu_s = 0.8 #static friction coefficient
-mu_d = 0.6 #dynamic friction coefficient
-##-------------------------##
-
-##Cohesion parameters##
-cohesion_depth = 5000 #cohesion depth (m)
-cohesion_slope = 0.00072 #cohesion slope (MPa/m)
-cohesion_min = 0.4 #minimum cohesion value (MPa)
-##---------------------------------------------##
 
 ##CDB model parameters##
 xi_0 = -1.0 #strain invariants ratio: onset of damage evolution
@@ -71,12 +54,6 @@ tapering_depth_B = 20000 #depth at which tapering stops to be applied (m)
 ##------------------------------------------------------------------##
 
 #nucleation parameters
-nucl_center_x = -16000 #nucleation center x coordinate
-nucl_center_y = 0 #nucleation center y coordinate
-nucl_center_z = -10000 #nucleation center y coordinate
-r_crit = 4000 #critical distance to hypocenter (m)
-Vs = 3464 #shear wave speed (m/s)
-t0 = 0.5 #nucleation time (s)
 ##------------------------------------------------------------------##
 
 [Mesh]
@@ -249,14 +226,12 @@ t0 = 0.5 #nucleation time (s)
       variable = disp_x
       boundary = left
       function = func_pos_xx_stress
-      displacements = 'disp_x disp_y disp_z'
   []  
   [static_pressure_right]
       type = FunctionNeumannBC
       variable = disp_x
       boundary = right
       function = func_neg_xx_stress
-      displacements = 'disp_x disp_y disp_z'
   [] 
   #
   [static_pressure_front]
@@ -264,14 +239,12 @@ t0 = 0.5 #nucleation time (s)
       variable = disp_y
       boundary = front
       function = func_neg_yy_stress
-      displacements = 'disp_x disp_y disp_z'
   []  
   [static_pressure_back]
       type = FunctionNeumannBC
       variable = disp_y
       boundary = back
       function = func_pos_yy_stress
-      displacements = 'disp_x disp_y disp_z'
   [] 
   #
   [static_pressure_front_shear]
@@ -279,28 +252,24 @@ t0 = 0.5 #nucleation time (s)
       variable = disp_x
       boundary = front
       function = func_pos_xy_stress
-      displacements = 'disp_x disp_y disp_z'
   []  
   [static_pressure_back_shear]
       type = FunctionNeumannBC
       variable = disp_x
       boundary = back
       function = func_neg_xy_stress
-      displacements = 'disp_x disp_y disp_z'
   [] 
   [static_pressure_left_shear]
       type = FunctionNeumannBC
       variable = disp_y
       boundary = left
       function = func_neg_xy_stress
-      displacements = 'disp_x disp_y disp_z'
   []  
   [static_pressure_right_shear]
       type = FunctionNeumannBC
       variable = disp_y
       boundary = right
       function = func_pos_xy_stress
-      displacements = 'disp_x disp_y disp_z'
   []   
   #
   [fix_node_x]

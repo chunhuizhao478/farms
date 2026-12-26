@@ -5,8 +5,8 @@
 #SBATCH -n 1
 #SBATCH -t 02:00:00
 #SBATCH -A EAR20006
-# The time limit is a guess: a newer MOOSE tree took 8 min on one gg node (libMesh 4:09, WASP 0:13, FARMS 3:32);
-# this MOOSE of July 2024 has never been built on Vista.
+# The time limit is a guess: MOOSE 6e0969c3 took 8 min on one gg node (jobs 1140503 and 1141183: libMesh 4:09, WASP
+# 0:13, MOOSE with FARMS branch cdms 3:32), but the parse checks, two of them on 3.9 M tets, have not been timed.
 # libMesh, WASP, FARMS, then a parse check of every deck.  fetch_and_petsc.sh runs first on the login node.
 source "$SLURM_SUBMIT_DIR/env.sh"; source "$SLURM_SUBMIT_DIR/guard.sh"; guard job
 rm -f "$STAMP"

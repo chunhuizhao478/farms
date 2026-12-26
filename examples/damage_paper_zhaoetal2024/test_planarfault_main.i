@@ -25,6 +25,7 @@
         input = new_block_1
         split_interface = true
         block_pairs = '0 1'
+        add_interface_on_two_sides = false   # as in the MOOSE this deck was written for
     []
     [./sidesets]
       input = split
@@ -321,14 +322,12 @@
       vector_tag = 'restore_tag'
       v = 'disp_x'
       variable = 'resid_x'
-      execute_on = 'TIMESTEP_END'
     []
     [restore_y]
       type = TagVectorAux
       vector_tag = 'restore_tag'
       v = 'disp_y'
       variable = 'resid_y'
-      execute_on = 'TIMESTEP_END'
     []
     [StaticFricCoeff]
       type = FunctionAux
@@ -571,24 +570,24 @@
   #for cluster run
   [Outputs]
     exodus = true
-    interval = 200
+    time_step_interval = 200
     [sample_snapshots]
       type = Exodus
-      interval = 2000
+      time_step_interval = 2000
     []
     [snapshots]
       type = Exodus
-      interval = 2000
+      time_step_interval = 2000
       overwrite = true
     []
     [checkpoints]
       type = Checkpoint
-      interval = 2000
+      time_step_interval = 2000
       num_files = 2
     []
     [csv]
       type = CSV
-      interval = 20
+      time_step_interval = 20
     []
   []
 

@@ -14,7 +14,7 @@
 source "$SLURM_SUBMIT_DIR/env.sh"; source "$SLURM_SUBMIT_DIR/guard.sh"; guard job; need_build
 D=$RUNS/test2d_$SLURM_JOB_ID; bash "$SLURM_SUBMIT_DIR/lay_out.sh" "$D" || exit 2
 source "$SLURM_SUBMIT_DIR/run_case.sh"
-S=(Executioner/num_steps=40 Outputs/console/{type=Console,interval=1}
+S=(Executioner/num_steps=40 Outputs/console/{type=Console,time_step_interval=1}
    Postprocessors/max_alpha/{type=ElementExtremeValue,variable=alpha_in})
 rc=0
 one() { local d=$D/$1; shift; mkdir "$d" && cp "$D"/2d/*.i "$d/" && ln -s "$D/2d/mesh" "$d/mesh" && cd "$d" && run_case test_planarfault_main.i "${S[@]}" "$@" || rc=1; }

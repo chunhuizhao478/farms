@@ -14,6 +14,7 @@
         input = new_block_1
         split_interface = true
         block_pairs = '0 1'
+        add_interface_on_two_sides = false   # as in the MOOSE this deck was written for
     []
     [./sidesets]
       input = split

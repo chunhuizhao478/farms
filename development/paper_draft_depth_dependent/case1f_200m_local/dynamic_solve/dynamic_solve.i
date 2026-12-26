@@ -126,6 +126,7 @@ checkpoint_num_files = 2 #number of files for checkpoint output
     input = new_block_2
     split_interface = true
     block_pairs = '100 200'
+    add_interface_on_two_sides = false   # as in the MOOSE this deck was written for
   []      
   [./sidesets]
     input = split_1
@@ -629,7 +630,6 @@ checkpoint_num_files = 2 #number of files for checkpoint output
       prop_name = eqstrain_nonlocal_initial
       output_properties = 'eqstrain_nonlocal_initial'
       outputs = exodus
-      execute_on = 'INITIAL'
   []
   [./czm_mat]
       type = SlipWeakeningFrictionczm3dCDBM

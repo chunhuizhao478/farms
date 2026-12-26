@@ -12,7 +12,8 @@ Without damage: `sub_app:GlobalParams/Cd_constant=1e-10` (2D), `cd_hat=0` (3D), 
 Order, from this folder on the login node, in the checkout `$SCRATCH/farms-seas-bench`:
 
 1. `bash fetch_and_petsc.sh` fetches MOOSE at the pinned commit and builds PETSc
-   (about 25 min for a newer tree in 2026; not yet timed for this one).
+   (took 25 min for MOOSE 6e0969c3 in November).
+   FARMS does not compile against the MOOSE of July 2024 that this branch pinned, so the pin is now 6e0969c3 (October 2026).
 2. `bash submit.sh build_vista.sbatch` builds libMesh, WASP and FARMS and parses the decks.
 3. `bash submit.sh test_2d_vista.sbatch` and `bash submit.sh test_3d_vista.sbatch`, after the build passed.
 
