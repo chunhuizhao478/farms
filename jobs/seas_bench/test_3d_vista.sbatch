@@ -14,6 +14,7 @@
 # 14.5 GiB per rank; 3.9 M tets give about 7.2 GiB per rank, 86 GiB per node, under the 118.8 GiB commit limit.
 # The time limit is a guess: 18 steps at an estimated 94 s are 28 min; the 8.0 M tet static solve took 36 min;
 # 64 min times 1.5.
+echo "ERROR: case1f_200m_local ran at dc673e1a (job 1285615); its stress and friction classes have changed since: use test_3dbench_vista.sbatch"; exit 2
 source "$SLURM_SUBMIT_DIR/env.sh"; source "$SLURM_SUBMIT_DIR/guard.sh"; guard job; need_build
 D=$RUNS/test3d_$SLURM_JOB_ID; bash "$SLURM_SUBMIT_DIR/lay_out.sh" "$D" || exit 2
 source "$SLURM_SUBMIT_DIR/run_case.sh"

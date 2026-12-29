@@ -1,12 +1,23 @@
 # Reference runs for the SEAS-MFEM damage-breakage port (TACC Vista)
 
-Two cases, one FARMS build:
+2D and 3D cases, one FARMS build:
 
 - 2D: `examples/damage_paper_zhaoetal2024`, with the flow law corrected (`1/3` was integer 0) and fault output every 5 ms.
   It does not reproduce the published fields, so `verify_fingerprint.py` does not apply: the flow law differs, and the start
   patch in the source is |x| <= 400 m here and 100 m at 99b41e9c, the commit of the published run.
-- 3D: `development/paper_draft_depth_dependent/case1f_200m_local`, which is `case1f` with 200 m elements, dt 5 ms and local
-  damage. The static solve runs first and the dynamic run reads its output.
+- 3D: `development/paper_draft_depth_dependent/case1f`, `case2f`, `case3f` (hydrostatic, overpressure, rock by depth), each
+  `static_solve/static_solve_uniform200m.i`, then `dynamic_solve/dynamic_solve_eps1em9_uniform200m.i` (case3f: `eps1em8`).
+  Decks and 3D classes come from branch `benchmark`, 39343c35.  Every number is the one of the original
+  decks, also where the paper draft differs (Chunhui Zhao, 2026-12-28: "we take deck and correct draft").  Changes to the decks:
+  - `add_interface_on_two_sides = true`: without a surface on both sides this MOOSE loses the link across the fault, and the first
+    3D test (1271902) and 2D test (1271901) stopped at step 1.  `case1f_200m_local` has the line since 9e127db3.
+  - Parameters that nothing reads are removed (MOOSE stops on them); case1f writes the same CSV and snapshots as case2f.
+- All other 3D decks of this branch (`development/paper_draft_depth_dependent` except the six `*_uniform200m.i`,
+  `examples/benchmark_cdbm_v*`, `examples/benchmark_tpv26`, `archive`) are
+  not valid with the classes of this commit; run them at dc673e1a or on `main`.  `case1f_200m_local` ran at dc673e1a (1285615).
+  What changed: `InitialStressStrainTPV26` and `...VaryingDensity` give effective stress (Pf added), the latter with a reference density
+  2900 for overpressure; `SlipWeakeningFrictionczm3dCDBM` no longer subtracts Pf; `...SlipWeakeningNonlocal` sets the initial damage and
+  breakage at step 1; four new parameters are off by default.  The 2D decks use none of these classes.
 
 Without damage: `sub_app:GlobalParams/Cd_constant=1e-10` (2D), `cd_hat=0` (3D), given on the command line.
 
@@ -16,7 +27,8 @@ Order, from this folder on the login node, in the checkout `$SCRATCH/farms-seas-
    (took 25 min for MOOSE 6e0969c3 in November).
    FARMS does not compile against the MOOSE of July 2024 that this branch pinned, so the pin is now 6e0969c3 (October 2026).
 2. `bash submit.sh build_vista.sbatch` builds libMesh, WASP and FARMS and parses the decks.
-3. `bash submit.sh test_2d_vista.sbatch` and `bash submit.sh test_3d_vista.sbatch`, after the build passed.
+3. `bash submit.sh test_2d_vista.sbatch` and `CASE=1f bash submit.sh test_3dbench_vista.sbatch` (1f, 2f or 3f), after the
+   build passed. The 3D test runs the whole static solve and 10 dynamic steps twice, with one and with four threads per rank.
 4. `bash submit.sh long_2d_vista.sbatch`, with and without `CASE=nodamage`: the full 2D runs, after the 2D test passed and
    the runs are approved with its time per step.
 5. `bash submit.sh restart_2d_vista.sbatch`: the run with damage, 1272583, crashed at step 2801 of 6000 (segmentation fault,
@@ -33,4 +45,6 @@ Order, from this folder on the login node, in the checkout `$SCRATCH/farms-seas-
 
 `submit.sh` refuses a checkout with uncommitted changes or a commit that is not on GitHub, and prints the job id.
 All output goes to `$SCRATCH/farms-seas-bench-runs`; each log starts with the commit.
-The 3D mesh was made with gmsh 4.13.1 (3,941,343 tets) and is committed compressed; `lay_out.sh` checks its sha256.
+The meshes of case1f/2f (7,961,611 tets) and case3f (6,647,416 tets) are the author's original files, too large for git: they are
+copied into `$SCRATCH/farms-seas-bench-runs/mesh` by hand and `lay_out_bench.sh` checks their sha256.
+The mesh of `case1f_200m_local` was made with gmsh 4.13.1 (3,941,343 tets) and is committed compressed.

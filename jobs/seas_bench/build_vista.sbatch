@@ -29,10 +29,13 @@ D=$RUNS/check_$SLURM_JOB_ID; bash "$SLURM_SUBMIT_DIR/lay_out.sh" "$D" || exit 3
 check() { ibrun "$ROOT/farms-opt" "$@" --check-input > check.log 2>&1 || { tail -40 check.log; fail "check of $*"; }; echo "ok: $*"; }
 cd "$D/2d" || fail "no 2D run folder"
 check -i test_planarfault_main.i sub_app:GlobalParams/Cd_constant=1e-10
-cd "$D/3d/case1f_200m_local/static_solve" || fail "no static_solve"
-check -i static_solve.i
-cd ../dynamic_solve || fail "no dynamic_solve"
-check -i dynamic_solve.i cd_hat=0     # does not read the static solution
+for c in 1f 2f 3f; do
+   bash "$SLURM_SUBMIT_DIR/lay_out_bench.sh" "$D/$c" $c || fail "lay out case$c"
+   cd "$D/$c/case$c/static_solve" || fail "no static_solve"
+   check -i static_solve_uniform200m.i
+   cd "$D/$c/case$c/dynamic_solve" || fail "no dynamic_solve"
+   check -i dynamic*_uniform200m.i     # does not read the static solution
+done
 clean_tree      # the build must not have changed a tracked file
 sha=$(binary_sha); [ ${#sha} -eq 64 ] || fail "binary checksum: $sha"
 echo "$(git -C "$ROOT" rev-parse HEAD) $sha" > "$STAMP"
