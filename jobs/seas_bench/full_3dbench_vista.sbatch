@@ -13,17 +13,27 @@
 # 12 min, set-up 21 min.  2400 steps (12 s) take 31.6 h; field output, checkpoints and gdb are not in it.  48 h is the longest job
 # gg allows.  case1f to 20 s needs two jobs.  case2f has the same mesh; case3f has another one (6.65 M tets, averaging to 4 km on
 # both sides); their time per step is not measured.
-# Memory: 91 GiB per node in that test.  A checkpoint is about 120 GB (coarse mesh times number of tets), 0.7 GB per rank; the deck
-# keeps two.  Every rank runs under gdb: a crash prints the stack.  cores/mem_<node>.txt: committed memory (GiB) each minute; a node
-# allows 118.8 GiB, past it an allocation fails and the run stops.
+# Memory: 91 GiB per node in that test (MaxRSS); 83 GiB committed before step 1 (1287051).  A checkpoint is about 120 GB (coarse
+# mesh times number of tets), 0.7 GB per rank; the deck keeps two.  Every rank runs under gdb: a crash prints the stack.
+# cores/mem_<node>.txt: committed memory (GiB) each minute; a node allows 118.8 GiB, past it an allocation fails and the run stops.
 source "$SLURM_SUBMIT_DIR/env.sh"; source "$SLURM_SUBMIT_DIR/guard.sh"; guard job; need_build
 THREADS=${THREADS:-4}
 [[ $THREADS =~ ^[1234]$ ]] || { echo "ERROR: THREADS=$THREADS is not 1 to 4 (memory)"; exit 2; }
 [[ $END =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "ERROR: give END, the end time in s"; exit 2; }
 [ -z "$STEP" ] || { [ -n "$FROM" ] && [[ $STEP =~ ^[0-9]+$ ]]; } || { echo "ERROR: STEP is a number and needs FROM"; exit 2; }
+[ -n "$SLURM_NNODES" ] || { echo "ERROR: no number of nodes"; exit 2; }
 command -v gdb || { echo "ERROR: no gdb"; exit 2; }
 D=$RUNS/full${CASE}_$SLURM_JOB_ID; bash "$SLURM_SUBMIT_DIR/lay_out_bench.sh" "$D" "$CASE" || exit 2
 source "$SLURM_SUBMIT_DIR/run_case.sh"
+# Memory already in use by something else (24 GiB on one node of 1287051).  The run may need 106 GiB: 91 of the test, up to 8 for gdb,
+# up to 7 for a checkpoint.  With 118.8 GiB per node that leaves 12.  Submit again with sbatch option --exclude=<the nodes named here>.
+ibrun bash "$SLURM_SUBMIT_DIR/node_mem.sh" > "$D/node_mem.txt" 2>&1
+grep -a ' committed ' "$D/node_mem.txt" | sort -k3 -gr | head -5
+awk -v n="$SLURM_NNODES" '$2 == "committed" {if (!($1 in m)) k++; m[$1] = $3}
+   END {for (h in m) if (m[h] > 12) x = x (x ? "," : "") h
+        if (x) print "ERROR: more than 12 GiB in use before the start on " x
+        if (k != n) print "ERROR: memory read on " k + 0 " of " n " nodes"
+        exit (x || k != n)}' "$D/node_mem.txt" || exit 2
 C=$D/case$CASE; X=(end_time="$END")
 if [ -n "$FROM" ]; then
    O=$FROM/case$CASE

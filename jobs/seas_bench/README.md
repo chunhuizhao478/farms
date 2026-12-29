@@ -12,9 +12,9 @@
   - `add_interface_on_two_sides = true`: without a surface on both sides this MOOSE loses the link across the fault, and the first
     3D test (1271902) and 2D test (1271901) stopped at step 1.  `case1f_200m_local` has the line since 9e127db3.
   - Parameters that nothing reads are removed (MOOSE stops on them); case1f writes the same CSV and snapshots as case2f.
-  - The averages also run at INITIAL, and `ElkNonlocalEqstrainUpdated` keeps the value of the checkpoint until the first step.  Before,
-    a restarted run used the start value of the averaged xi for two steps.  On a coarse mesh a restarted run
-    is now equal to a run in one piece in every fault value over four steps; a run in one piece does not change.
+  - The averages also run at INITIAL.  `ElkNonlocalEqstrainUpdated` does not read them before the first step: a new run keeps its
+    start value, a restarted run the value of the checkpoint.  Before, a restarted run used the start value of the averaged xi for
+    two steps.  Commit 3bf8e0e8 did read them, while another thread filled them: job 1287051 crashed.
 - All other 3D decks of this branch (`development/paper_draft_depth_dependent` except the six `*_uniform200m.i`,
   `examples/benchmark_cdbm_v*`, `examples/benchmark_tpv26`, `archive`) are
   not valid with the classes of this commit; run them at dc673e1a or on `main`.  `case1f_200m_local` ran at dc673e1a (1285615).

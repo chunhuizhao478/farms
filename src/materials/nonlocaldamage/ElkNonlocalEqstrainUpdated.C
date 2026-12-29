@@ -54,10 +54,15 @@ ElkNonlocalEqstrainUpdated::timestepSetup()
 void
 ElkNonlocalEqstrainUpdated::computeQpProperties()
 {
-  // A restarted run evaluates the materials before its first step, when there is no average yet.
-  // Keep the value of the checkpoint then: the old value is one step older, and would replace it.
-  if (_app.isRestarting() && !_stepping)
+  // Before the first time step the averaging object fills its map, on one thread while the others evaluate this material: the map
+  // must not be read then.  A new run keeps its start value.  A restarted run keeps the value of the checkpoint, already in place
+  // (the old value is one step older).
+  if (!_stepping)
+  {
+    if (!_app.isRestarting())
+      _eqstrain_nonlocal[_qp] = _eqstrain_nonlocal_old[_qp];
     return;
+  }
 
   // Now update the nonlocal damage model
   // _average_eqstrain_nonlocal = _average.find(_current_elem->id());
