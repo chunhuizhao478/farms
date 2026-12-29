@@ -12,6 +12,9 @@
   - `add_interface_on_two_sides = true`: without a surface on both sides this MOOSE loses the link across the fault, and the first
     3D test (1271902) and 2D test (1271901) stopped at step 1.  `case1f_200m_local` has the line since 9e127db3.
   - Parameters that nothing reads are removed (MOOSE stops on them); case1f writes the same CSV and snapshots as case2f.
+  - The averages also run at INITIAL, and `ElkNonlocalEqstrainUpdated` keeps the value of the checkpoint until the first step.  Before,
+    a restarted run used the start value of the averaged xi for two steps.  On a coarse mesh a restarted run
+    is now equal to a run in one piece in every fault value over four steps; a run in one piece does not change.
 - All other 3D decks of this branch (`development/paper_draft_depth_dependent` except the six `*_uniform200m.i`,
   `examples/benchmark_cdbm_v*`, `examples/benchmark_tpv26`, `archive`) are
   not valid with the classes of this commit; run them at dc673e1a or on `main`.  `case1f_200m_local` ran at dc673e1a (1285615).
@@ -29,6 +32,8 @@ Order, from this folder on the login node, in the checkout `$SCRATCH/farms-seas-
 2. `bash submit.sh build_vista.sbatch` builds libMesh, WASP and FARMS and parses the decks.
 3. `bash submit.sh test_2d_vista.sbatch` and `CASE=1f bash submit.sh test_3dbench_vista.sbatch` (1f, 2f or 3f), after the
    build passed. The 3D test runs the whole static solve and 10 dynamic steps twice, with one and with four threads per rank.
+   `CASE=1f END=12 bash submit.sh full_3dbench_vista.sbatch` is the full 3D run, `FROM=<run folder>` goes on from its newest
+   checkpoint; after the test passed and the run is approved.
 4. `bash submit.sh long_2d_vista.sbatch`, with and without `CASE=nodamage`: the full 2D runs, after the 2D test passed and
    the runs are approved with its time per step.
 5. `bash submit.sh restart_2d_vista.sbatch`: the run with damage, 1272583, crashed at step 2801 of 6000 (segmentation fault,

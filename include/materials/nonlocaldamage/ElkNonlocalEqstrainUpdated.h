@@ -34,6 +34,7 @@ public:
   virtual void initQpStatefulProperties() override;
 
   virtual void computeQpProperties() override;
+  virtual void timestepSetup() override;
 
 protected:
 
@@ -52,5 +53,8 @@ protected:
   const MaterialProperty<Real> & _eqstrain_nonlocal_initial;
 
   int & _step;
+
+  /// true from the first time step of this run on
+  bool _stepping;
 
 };

@@ -865,7 +865,7 @@ checkpoint_num_files = 2 #number of files for checkpoint output
     prop_name = xi
     radius = ${nonlocal_averaging_radius}
     weights = BAZANT3D
-    execute_on = TIMESTEP_END
+    execute_on = 'INITIAL TIMESTEP_END' # INITIAL: a restarted run has the average in its first step
     block = ${nonlocal_eqstrain_blocks_2}
   []
   [eqstrain_averaging_block3]
@@ -874,7 +874,7 @@ checkpoint_num_files = 2 #number of files for checkpoint output
     prop_name = xi
     radius = ${nonlocal_averaging_radius}
     weights = BAZANT3D
-    execute_on = TIMESTEP_END
+    execute_on = 'INITIAL TIMESTEP_END' # INITIAL: a restarted run has the average in its first step
     block = ${nonlocal_eqstrain_blocks_3}
   []
 []

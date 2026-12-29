@@ -28,7 +28,8 @@ ElkNonlocalEqstrainUpdated::ElkNonlocalEqstrainUpdated(const InputParameters & p
     _average(getUserObject<ElkRadialAverageUpdated>("average_UO").getAverage()),
     _prev_elem(nullptr),
     _eqstrain_nonlocal_initial(getMaterialProperty<Real>("eqstrain_nonlocal_initial")),
-    _step(_fe_problem.timeStep())
+    _step(_fe_problem.timeStep()),
+    _stepping(false)
 {
 }
 
@@ -45,8 +46,19 @@ ElkNonlocalEqstrainUpdated::initQpStatefulProperties()
 }
 
 void
+ElkNonlocalEqstrainUpdated::timestepSetup()
+{
+  _stepping = true;
+}
+
+void
 ElkNonlocalEqstrainUpdated::computeQpProperties()
 {
+  // A restarted run evaluates the materials before its first step, when there is no average yet.
+  // Keep the value of the checkpoint then: the old value is one step older, and would replace it.
+  if (_app.isRestarting() && !_stepping)
+    return;
+
   // Now update the nonlocal damage model
   // _average_eqstrain_nonlocal = _average.find(_current_elem->id());
   // _eqstrain_nonlocal[_qp] = _average_eqstrain_nonlocal->second[_qp];
