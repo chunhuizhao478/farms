@@ -2,7 +2,7 @@
 # WRAP: a command that starts the program, empty for a plain run.
 run_case() {
    local t=$SECONDS rc
-   echo "=== $PWD: $*  ($SLURM_NNODES nodes, $SLURM_NTASKS ranks, $(date))"
+   echo "=== $PWD: $*  ($SLURM_NNODES nodes, ${RANKS:-$SLURM_NTASKS} ranks, $(date))"
    ibrun $WRAP "$ROOT/farms-opt" -i "$@" Outputs/perf_graph=true \
       Postprocessors/peak_mem/type=MemoryUsage Postprocessors/peak_mem/mem_type=physical_memory \
       Postprocessors/peak_mem/value_type=max_process Postprocessors/peak_mem/report_peak_value=true \

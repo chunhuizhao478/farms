@@ -34,6 +34,10 @@ Order, from this folder on the login node, in the checkout `$SCRATCH/farms-seas-
    build passed. The 3D test runs the whole static solve and 10 dynamic steps twice, with one and with four threads per rank.
    `CASE=1f END=12 bash submit.sh full_3dbench_vista.sbatch` is the full 3D run, `FROM=<run folder>` goes on from its newest
    checkpoint; after the test passed and the run is approved.
+   Nodes of gg on which other programs left memory in use get fewer ranks (`layout.sh`); `bash submit.sh test_layout_vista.sbatch`
+   (3 nodes, a few minutes, no build needed) checks that the ranks land as asked. A restart needs room for as many ranks as its
+   checkpoint has.
+   `bash mem_rise.sh <run folder>` on the login node says if the memory of a running job is high and still rising.
 4. `bash submit.sh long_2d_vista.sbatch`, with and without `CASE=nodamage`: the full 2D runs, after the 2D test passed and
    the runs are approved with its time per step.
 5. `bash submit.sh restart_2d_vista.sbatch`: the run with damage, 1272583, crashed at step 2801 of 6000 (segmentation fault,

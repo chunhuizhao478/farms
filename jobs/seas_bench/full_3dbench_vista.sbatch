@@ -25,15 +25,10 @@ THREADS=${THREADS:-4}
 command -v gdb || { echo "ERROR: no gdb"; exit 2; }
 D=$RUNS/full${CASE}_$SLURM_JOB_ID; bash "$SLURM_SUBMIT_DIR/lay_out_bench.sh" "$D" "$CASE" || exit 2
 source "$SLURM_SUBMIT_DIR/run_case.sh"
-# Memory already in use by something else (24 GiB on one node of 1287051).  The run may need 106 GiB: 91 of the test, up to 8 for gdb,
-# up to 7 for a checkpoint.  With 118.8 GiB per node that leaves 12.  Submit again with sbatch option --exclude=<the nodes named here>.
+# Memory already in use by something else (up to 31 GiB on some nodes, jobs 1288346 and 1289901): such a node gets fewer ranks.
+PER_NODE=$((SLURM_NTASKS / SLURM_NNODES)); n=; source "$SLURM_SUBMIT_DIR/layout.sh"
 ibrun bash "$SLURM_SUBMIT_DIR/node_mem.sh" > "$D/node_mem.txt" 2>&1
-grep -a ' committed ' "$D/node_mem.txt" | sort -k3 -gr | head -5
-awk -v n="$SLURM_NNODES" '$2 == "committed" {if (!($1 in m)) k++; m[$1] = $3}
-   END {for (h in m) if (m[h] > 12) x = x (x ? "," : "") h
-        if (x) print "ERROR: more than 12 GiB in use before the start on " x
-        if (k != n) print "ERROR: memory read on " k + 0 " of " n " nodes"
-        exit (x || k != n)}' "$D/node_mem.txt" || exit 2
+grep -a ' committed ' "$D/node_mem.txt" | sort -k3 -gr | head -12
 C=$D/case$CASE; X=(end_time="$END")
 if [ -n "$FROM" ]; then
    O=$FROM/case$CASE
@@ -48,11 +43,15 @@ if [ -n "$FROM" ]; then
       STEP=$a; [ -z "$b" ] || [ $(($(size "$a") * 100)) -ge $(($(size "$b") * 99)) ] || STEP=$b
    fi
    [[ $STEP =~ ^[0-9]+$ ]] || { echo "ERROR: no checkpoint in $cp"; exit 2; }
-   n=$(ls -d "$cp/$STEP"-restart-*.rd | wc -l)
-   [ "$n" = "$SLURM_NTASKS" ] || { echo "ERROR: checkpoint $cp/$STEP has $n parts, not $SLURM_NTASKS"; exit 2; }
+   n=$(ls -d "$cp/$STEP"-restart-*.rd | wc -l); [ "$n" -gt 0 ] || { echo "ERROR: no checkpoint $cp/$STEP"; exit 2; }
    echo "restart from $cp/$STEP" | tee -a "$D/RUN_INFO"
    X+=(Problem/restart_file_base="$cp/$STEP")
-else
+fi
+# a restart runs with the number of ranks of its checkpoint; below 120 ranks 12 s might not fit in 48 h (31.6 h with 160)
+layout "$D/node_mem.txt" $n && placed "$D/placed.txt" || exit 2
+echo "ranks: $RANKS, per node: $SLURM_TASKS_PER_NODE" >> "$D/RUN_INFO"
+[ "$RANKS" -ge "${MIN_RANKS:-120}" ] || { echo "ERROR: only $RANKS ranks"; exit 2; }
+if [ -z "$FROM" ]; then
    cd "$C/static_solve" && WRAP="bash $SLURM_SUBMIT_DIR/pin.sh" run_case static_solve_uniform200m.i \
       && grep -aq 'Solve Converged' run.log || { echo "RESULT FAIL static"; exit 1; }
 fi
@@ -65,5 +64,6 @@ run_case dynamic*_uniform200m.i --n-threads="$THREADS" "${X[@]}" \
 for f in $(grep -ls '=== stack' gdb/rank_*.log); do echo "--- $f"; grep -a -A25 -m1 'received signal' "$f"; rc=1; done
 echo "largest committed memory per node (GiB):"; for f in cores/mem_*.txt; do sort -k2 -g "$f" | tail -1; done | sort -k2 -g | tail -3
 tr -d '\0' < run.log > log.txt; grep -Eq "Num Threads: +$THREADS\$" log.txt || { echo "ERROR: not $THREADS threads"; rc=1; }
+grep -Eq "Num Processors: +$RANKS\$" log.txt || { echo "ERROR: not $RANKS ranks"; rc=1; }
 python3 "$SLURM_SUBMIT_DIR/check_csv.py" 3 "$C/dynamic_solve" slip "alpha>0" "$END" || rc=1
 echo "RESULT $([ $rc = 0 ] && echo PASS || echo FAIL)  $D"; exit $rc
